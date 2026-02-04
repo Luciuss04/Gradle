@@ -1,8 +1,9 @@
 plugins {
     id 'java'
+    id 'application'
 }
 
-group = 'com.luciuss04.tema04Gradle'
+group = 'com.josepperez.tema04Gradle'
 version = '1.0-SNAPSHOT'
 
 repositories {
@@ -10,6 +11,11 @@ repositories {
 }
 
 dependencies {
+    implementation platform("dev.langchain4j:langchain4j-bom:1.10.0")
+    implementation "dev.langchain4j:langchain4j-open-ai"
+
+    implementation 'ch.qos.logback:logback-classic:1.5.6'
+
     testImplementation platform('org.junit:junit-bom:5.10.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -17,4 +23,35 @@ dependencies {
 
 test {
     useJUnitPlatform()
+}
+
+application {
+    mainClass = "com.josepperez.tema04Gradle.Main"
+}
+
+tasks.register('ollamaVersion', Exec) {
+    def os = System.getProperty("os.name").toLowerCase()
+
+    if (os.contains("win")) {
+        commandLine "powershell", "-NoProfile", "-Command", "ollama --version"
+    } else {
+        commandLine "bash", "-lc", "ollama --version"
+    }
+}
+
+tasks.register('ollamaPs', Exec) {
+    def os = System.getProperty("os.name").toLowerCase()
+
+    if (os.contains("win")) {
+        commandLine "powershell", "-NoProfile", "-Command", "ollama ps"
+    } else {
+        commandLine "bash", "-lc", "ollama ps"
+    }
+}
+
+tasks.register('llmInfo') {
+    dependsOn 'ollamaVersion', 'ollamaPs'
+    doLast {
+        println "Demo finalizada"
+    }
 }
